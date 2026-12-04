@@ -1,26 +1,210 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Tailwind v4 font families: font-sans, font-display / font-heading, font-script */
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-script: var(--font-allura), cursive;
+
+  /* Brand palette (pinned) */
+  --color-cream: #fbf5ec;
+  --color-cream-deep: #f4e9d8;
+  --color-cocoa: #3b2418;
+  --color-cocoa-soft: #6b4f40;
+  --color-gold: #c9a24b;
+  --color-gold-ink: #8a6a1f; /* gold that passes contrast as text on cream */
+  --color-blush: #f3d9d4;
+  --color-blush-deep: #e8bdb5;
+  --color-gold-soft: #e6cf96; /* buttercream gold, for large fields */
+  --color-whatsapp: #1f8f4e;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.5);
+
+  /* Soft, offset, warm shadows */
+  --shadow-soft: 0 1px 2px rgb(59 36 24 / 0.05), 0 8px 24px -8px rgb(59 36 24 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(59 36 24 / 0.06), 0 20px 40px -16px rgb(59 36 24 / 0.28);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* Runtime copies of theme values used in arbitrary classes and plain CSS. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-soft: 0 1px 2px rgb(59 36 24 / 0.05), 0 8px 24px -8px rgb(59 36 24 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(59 36 24 / 0.06), 0 20px 40px -16px rgb(59 36 24 / 0.28);
+  --radius: 1rem;
+  --background: #fbf5ec;
+  --foreground: #3b2418;
+  --card: #fffcf7;
+  --card-foreground: #3b2418;
+  --popover: #fffcf7;
+  --popover-foreground: #3b2418;
+  --primary: #3b2418;
+  --primary-foreground: #fbf5ec;
+  --secondary: #f3d9d4;
+  --secondary-foreground: #3b2418;
+  --muted: #f4e9d8;
+  --muted-foreground: #6b4f40;
+  --accent: #f3d9d4;
+  --accent-foreground: #3b2418;
+  --destructive: #b3261e;
+  --border: #e9dccb;
+  --input: #dccbb6;
+  --ring: #c9a24b;
+  --chart-1: #3b2418;
+  --chart-2: #c9a24b;
+  --chart-3: #e8bdb5;
+  --chart-4: #8a6a1f;
+  --chart-5: #6b4f40;
+  --sidebar: #f7eee1;
+  --sidebar-foreground: #3b2418;
+  --sidebar-primary: #3b2418;
+  --sidebar-primary-foreground: #fbf5ec;
+  --sidebar-accent: #f3d9d4;
+  --sidebar-accent-foreground: #3b2418;
+  --sidebar-border: #e9dccb;
+  --sidebar-ring: #c9a24b;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: #c9b39a transparent;
+  }
+  /* Lenis owns smooth scrolling when active. */
+  html.lenis {
+    scroll-behavior: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv11", "ss01";
+    caret-color: var(--color-gold-ink);
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+    font-optical-sizing: auto; /* Fraunces opsz follows font size */
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-blush-deep);
+    color: var(--color-cocoa);
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-ink);
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Links that pipe a wavy underline in from the left on hover. */
+  .pipe-link {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6' viewBox='0 0 16 6'%3E%3Cpath d='M0 3 Q4 0 8 3 T16 3' fill='none' stroke='%23c9a24b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 0% 6px;
+    padding-bottom: 5px;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  .pipe-link:hover,
+  .pipe-link[aria-current="page"] {
+    background-size: 100% 6px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d8c5ae;
+    border-radius: 999px;
+    border: 2px solid var(--color-cream);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Paper grain for large cream surfaces: an SVG noise, very faint. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.14 0 0 0 0 0.09 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - 1rem));
+  }
 }

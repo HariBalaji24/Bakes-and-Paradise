@@ -1,0 +1,262 @@
+// Cake Studio database schema (Neon serverless PostgreSQL).
+// All money values are stored as integers in paise (1 INR = 100 paise).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  BAKING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  COD
+}
+
+enum PaymentMethod {
+  ONLINE
+  COD
+}
+
+enum FulfilmentType {
+  DELIVERY
+  PICKUP
+}
+
+enum CouponType {
+  PERCENT
+  FLAT
+}
+
+enum CustomRequestStatus {
+  NEW
+  QUOTED
+  ACCEPTED
+  DECLINED
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([slug])
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  name          String
+  slug          String          @unique
+  description   String
+  subcategory   String?
+  basePrice     Int
+  images        String[]
+  isEggless     Boolean         @default(false)
+  isBestseller  Boolean         @default(false)
+  isAvailable   Boolean         @default(true)
+  /// Enables "message on cake" and "other notes" for this product.
+  allowsMessage Boolean         @default(false)
+  sortOrder     Int             @default(0)
+  categoryId    String
+  category      Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  options       ProductOption[]
+  orderItems    OrderItem[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([isAvailable, isBestseller])
+}
+
+/// One choice inside an option group (`type`), e.g. group "Weight" -> "1 kg".
+/// Single-choice groups need exactly one selection; multi-choice groups
+/// (isMulti, e.g. "Toppings") take zero or more.
+/// unit price = (basePrice + sum(priceDelta)) * product(multiplier)
+model ProductOption {
+  id         String  @id @default(cuid())
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  type       String
+  label      String
+  priceDelta Int     @default(0)
+  multiplier Decimal @default(1) @db.Decimal(6, 3)
+  isMulti    Boolean @default(false)
+  isDefault  Boolean @default(false)
+  sortOrder  Int     @default(0)
+
+  @@index([productId])
+}
+
+model Order {
+  id              String         @id @default(cuid())
+  seq             Int            @unique @default(autoincrement())
+  orderNumber     String         @unique
+  status          OrderStatus    @default(PENDING)
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus  @default(PENDING)
+  fulfilment      FulfilmentType
+  customerName    String
+  /// Set when a signed-in customer placed the order. Guest orders leave it empty.
+  customerId      String?
+  customer        Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  phone           String
+  email           String?
+  addressLine     String?
+  landmark        String?
+  city            String?
+  pincode         String?
+  deliveryDate    DateTime       @db.Date
+  timeSlot        String
+  notes           String?
+  couponCode      String?
+  subtotal        Int
+  discount        Int            @default(0)
+  deliveryFee     Int            @default(0)
+  total           Int
+  items           OrderItem[]
+  payments        Payment[]
+  statusHistory   Json           @default("[]")
+  cancelledReason String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([orderNumber])
+  @@index([customerId])
+  @@index([phone])
+  @@index([status])
+  @@index([createdAt])
+  @@index([paymentMethod, paymentStatus, status])
+}
+
+/// Snapshot of what was bought, so later product edits never change past orders.
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name        String
+  imageUrl    String?
+  options     Json
+  message     String?
+  notes       String?
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  amount            Int
+  currency          String        @default("INR")
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  razorpaySignature String?
+  razorpayRefundId  String?       @unique
+  failureReason     String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+/// Processed Razorpay webhook events, for idempotency.
+model WebhookEvent {
+  id         String   @id
+  event      String
+  receivedAt DateTime @default(now())
+}
+
+model CustomRequest {
+  id           String              @id @default(cuid())
+  name         String
+  phone        String
+  email        String?
+  occasion     String?
+  flavour      String?
+  weightKg     Decimal?            @db.Decimal(4, 1)
+  isEggless    Boolean             @default(false)
+  requiredDate DateTime            @db.Date
+  budget       Int?
+  description  String
+  imageUrls    String[]
+  status       CustomRequestStatus @default(NEW)
+  adminNotes   String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([phone])
+}
+
+model Coupon {
+  id          String     @id @default(cuid())
+  code        String     @unique
+  type        CouponType
+  value       Int
+  minOrder    Int        @default(0)
+  maxDiscount Int?
+  expiresAt   DateTime?
+  usageLimit  Int?
+  usedCount   Int        @default(0)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+/// A shopper who signed in with Google. Admins are separate (AdminUser).
+model Customer {
+  id        String   @id @default(cuid())
+  /// Google's stable account id ("sub"), so a changed email still finds the same customer.
+  googleId  String   @unique
+  /// Always a Google-verified address.
+  email     String   @unique
+  name      String?
+  image     String?
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String   @default("Admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+

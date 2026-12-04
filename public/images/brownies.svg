@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Illustration of a stack of fudgy brownies">
+  <rect width="800" height="800" fill="#F4E9D8"/>
+  <circle cx="400" cy="420" r="300" fill="#FBF5EC"/>
+  <ellipse cx="400" cy="640" rx="260" ry="30" fill="#3B2418" opacity=".12"/>
+  <g transform="translate(170 470)">
+    <path d="M0 40 L460 40 L460 150 Q460 170 440 170 L20 170 Q0 170 0 150Z" fill="#3B2418"/>
+    <path d="M0 40 Q60 0 120 30 T240 24 T360 30 T460 40 L460 60 L0 60Z" fill="#5A3828"/>
+  </g>
+  <g transform="translate(220 330) rotate(-4)">
+    <path d="M0 40 L360 40 L360 140 Q360 158 342 158 L18 158 Q0 158 0 140Z" fill="#4A2E20"/>
+    <path d="M0 40 Q50 4 110 30 T220 22 T360 40 L360 58 L0 58Z" fill="#6B4F40"/>
+  </g>
+  <g fill="#C9A24B"><path d="M300 330l10-18 12 16z"/><path d="M420 320l14-14 6 20z"/><path d="M500 340l8-20 14 14z"/></g>
+  <g fill="#FBF5EC" opacity=".85"><circle cx="280" cy="560" r="8"/><circle cx="360" cy="590" r="6"/><circle cx="470" cy="570" r="8"/><circle cx="560" cy="600" r="6"/></g>
+</svg>

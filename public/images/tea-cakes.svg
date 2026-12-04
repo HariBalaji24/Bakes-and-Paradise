@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Illustration of a sliced loaf tea cake with a cup of chai">
+  <rect width="800" height="800" fill="#FBF5EC"/>
+  <circle cx="400" cy="420" r="300" fill="#F4E9D8"/>
+  <ellipse cx="380" cy="620" rx="270" ry="30" fill="#3B2418" opacity=".12"/>
+  <path d="M150 420 Q160 330 300 320 L480 320 Q560 330 560 420 L560 600 L150 600Z" fill="#C9A24B"/>
+  <path d="M150 420 Q160 330 300 320 L480 320 Q560 330 560 420 L560 440 L150 440Z" fill="#8A6A1F"/>
+  <rect x="470" y="440" width="90" height="160" fill="#F6DFA8"/>
+  <g fill="#6B4F40" opacity=".55"><circle cx="500" cy="480" r="6"/><circle cx="530" cy="520" r="5"/><circle cx="505" cy="560" r="6"/><circle cx="540" cy="575" r="4"/></g>
+  <g transform="translate(590 470)">
+    <path d="M0 0 H110 L100 110 Q98 130 78 130 H32 Q12 130 10 110Z" fill="#F3D9D4"/>
+    <path d="M110 30 Q150 30 145 64 Q140 92 104 90" fill="none" stroke="#F3D9D4" stroke-width="14"/>
+    <ellipse cx="55" cy="6" rx="52" ry="10" fill="#B07A4A"/>
+    <path d="M40 -30 q10 -14 0 -28 M66 -34 q10 -14 0 -28" stroke="#6B4F40" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
+  </g>
+</svg>

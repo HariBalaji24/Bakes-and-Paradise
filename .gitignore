@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# keep the template
+!.env.example
+
+# generated Prisma client
+/src/generated/
+
+# local dev uploads
+/public/uploads/
+
+# Playwright
+/test-results/
+/playwright-report/
+
