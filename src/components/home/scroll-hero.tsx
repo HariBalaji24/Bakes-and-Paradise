@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HERO_BEATS, HERO_FRAMES, HERO_PRELOAD, HERO_SCROLL_VH, frameUrl, type FrameSetName } from "@/config/hero";
 import { useLenis } from "@/components/smooth-scroll";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,15 +28,13 @@ export function ScrollHero({ targetId = "categories" }: { targetId?: string }) {
   const beatRefs = useRef<(HTMLParagraphElement | null)[]>([]);
   const stageRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const hintRef = useRef<HTMLDivElement>(null);
-  const [reduced, setReduced] = useState(false);
+  const reduced = usePrefersReducedMotion();
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(0); // 0..1 preload progress
   const lenis = useLenis();
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    if (mq.matches) return;
+    if (reduced) return;
 
     const canvas = canvasRef.current!;
     const section = sectionRef.current!;
@@ -147,7 +146,7 @@ export function ScrollHero({ targetId = "categories" }: { targetId?: string }) {
       tween.scrollTrigger?.kill();
       tween.kill();
     };
-  }, []);
+  }, [reduced]);
 
   const scrollToMenu = () => {
     const el = document.getElementById(targetId);

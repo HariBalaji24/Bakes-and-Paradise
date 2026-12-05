@@ -18,3 +18,12 @@ export function usePrefersMotion() {
     () => false,
   );
 }
+
+/** True when the visitor asks for reduced motion. False on the server, so the first paint is the full version. */
+export function usePrefersReducedMotion() {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(QUERY).matches,
+    () => false,
+  );
+}

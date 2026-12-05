@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ChevronLeft, Copy, Eye, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -78,9 +78,11 @@ export function ProductForm({ id }: { id: string | null }) {
   const [saving, setSaving] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
 
-  useEffect(() => {
-    const p = existing.data?.product;
-    if (!p) return;
+  // Fill the form when the product loads (or reloads). Done during render, not in an effect.
+  const [loaded, setLoaded] = useState<ApiProduct | null>(null);
+  const p = existing.data?.product;
+  if (p && p !== loaded) {
+    setLoaded(p);
     setName(p.name);
     setSlug(p.slug);
     setDescription(p.description);
@@ -90,11 +92,10 @@ export function ProductForm({ id }: { id: string | null }) {
     setImages(p.images);
     setFlags({ isEggless: p.isEggless, isBestseller: p.isBestseller, isAvailable: p.isAvailable, allowsMessage: p.allowsMessage });
     setRows(toRows(p.options));
-  }, [existing.data]);
+  }
 
-  useEffect(() => {
-    if (!id && !categoryId && categories.data?.categories[0]) setCategoryId(categories.data.categories[0].id);
-  }, [id, categoryId, categories.data]);
+  // New products default to the first category.
+  if (!id && !categoryId && categories.data?.categories[0]) setCategoryId(categories.data.categories[0].id);
 
   const setRow = (key: string, patch: Partial<OptionRow>) => setRows((r) => r.map((x) => (x.key === key ? { ...x, ...patch } : x)));
   const move = (i: number, d: -1 | 1) =>

@@ -22,7 +22,9 @@ const NAV = [
 export function SiteHeader({ offset = 0 }: { offset?: number }) {
   const pathname = usePathname();
   const [scrollY, setScrollY] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
+  // The menu remembers the page it was opened on, so navigating closes it.
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
+  const menuOpen = menuOpenOn === pathname;
   const items = useCart((s) => s.items);
   const setOpen = useCart((s) => s.setOpen);
   const mounted = useMounted();
@@ -36,8 +38,6 @@ export function SiteHeader({ offset = 0 }: { offset?: number }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => setMenuOpen(false), [pathname]);
 
   const scrolled = scrollY > 24;
 
@@ -119,7 +119,7 @@ export function SiteHeader({ offset = 0 }: { offset?: number }) {
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMenuOpen((v) => !v)}
+              onClick={() => setMenuOpenOn(menuOpen ? null : pathname)}
             >
               {menuOpen ? <X className="size-6" strokeWidth={1.6} /> : <Menu className="size-6" strokeWidth={1.6} />}
             </button>

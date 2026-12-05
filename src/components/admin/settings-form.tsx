@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -26,11 +26,13 @@ export function SettingsForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!data) return;
+  // Fill the form when settings load (or reload). Done during render, not in an effect.
+  const [loaded, setLoaded] = useState<typeof data>(undefined);
+  if (data && data !== loaded) {
+    setLoaded(data);
     setS(data.settings);
     setMoney({ deliveryFee: toRupees(data.settings.deliveryFee), freeDeliveryThreshold: toRupees(data.settings.freeDeliveryThreshold) });
-  }, [data]);
+  }
 
   if (isError) return <p>Couldn’t load settings.</p>;
   if (isPending || !s) return <div className="mx-auto h-96 max-w-3xl animate-pulse rounded-2xl bg-card" />;

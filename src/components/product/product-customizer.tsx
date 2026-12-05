@@ -46,15 +46,14 @@ export function ProductCustomizer({ product }: { product: ProductDTO }) {
   const [notes, setNotes] = useState("");
   const add = useCart((s) => s.add);
 
-  const optionIds = Object.values(selected).flat();
+  const optionIds = useMemo(() => Object.values(selected).flat(), [selected]);
   const priced = useMemo(() => {
     try {
       return { line: priceLine(product, { productId: product.id, optionIds, quantity: qty, message, notes }, 20) };
     } catch (e) {
       return { error: e instanceof PricingError ? e.message : "Choose your options" };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product, optionIds.join(","), qty, message, notes]);
+  }, [product, optionIds, qty, message, notes]);
 
   const pick = (type: string, id: string, multi: boolean) =>
     setSelected((s) => {

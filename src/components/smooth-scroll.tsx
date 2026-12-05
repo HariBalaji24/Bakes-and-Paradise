@@ -1,22 +1,36 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LenisContext = createContext<Lenis | null>(null);
-export const useLenis = () => useContext(LenisContext);
+// The live Lenis instance lives outside React; components subscribe to it.
+let current: Lenis | null = null;
+const listeners = new Set<() => void>();
+const setCurrent = (next: Lenis | null) => {
+  current = next;
+  listeners.forEach((fn) => fn());
+};
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+export const useLenis = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => current,
+    () => null,
+  );
 
 /**
  * Lenis smooth scrolling, driven by GSAP's ticker so ScrollTrigger and Lenis
  * share one clock. Disabled when the visitor prefers reduced motion.
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const [lenis, setLenis] = useState<Lenis | null>(null);
-
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches) return;
@@ -26,14 +40,14 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     const tick = (time: number) => instance.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-    setLenis(instance);
+    setCurrent(instance);
 
     return () => {
       gsap.ticker.remove(tick);
       instance.destroy();
-      setLenis(null);
+      setCurrent(null);
     };
   }, []);
 
-  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
+  return children;
 }

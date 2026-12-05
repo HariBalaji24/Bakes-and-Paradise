@@ -22,7 +22,7 @@ function perViewFor(width: number) {
 export function BestsellerCarousel({ products }: { products: ProductDTO[] }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [index, setIndex] = useState(0);
+  const [rawIndex, setIndex] = useState(0);
   const x = useMotionValue(0);
   const motionOk = usePrefersMotion();
 
@@ -39,6 +39,8 @@ export function BestsellerCarousel({ products }: { products: ProductDTO[] }) {
   const cardW = width ? (width - GAP * (Math.ceil(perView) - 1)) / perView : 0;
   const step = cardW + GAP;
   const maxIndex = Math.max(0, products.length - whole);
+  // Clamped on read, so the index stays valid after a resize (e.g. rotating a phone).
+  const index = Math.min(rawIndex, maxIndex);
   // One click moves a full "page" of cards, so 10 bestsellers take 3 clicks on desktop.
   const pageStep = Math.max(1, whole);
   const pages = Math.ceil((maxIndex + 1) / pageStep) || 1;
@@ -64,11 +66,6 @@ export function BestsellerCarousel({ products }: { products: ProductDTO[] }) {
     const controls = animate(x, target, SPRING);
     return () => controls.stop();
   }, [index, step, motionOk, x]);
-
-  // Keep the index valid after a resize (e.g. rotating a phone).
-  useEffect(() => {
-    if (index > maxIndex) setIndex(maxIndex);
-  }, [index, maxIndex]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const moved = -info.offset.x / step;
